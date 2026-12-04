@@ -10,16 +10,6 @@ export function Title({ children, as: Tag = "h2" }: { children: React.ReactNode;
   return <Tag className="pt-3 font-display text-xl font-bold leading-tight">{children}</Tag>;
 }
 
-export function Stat({ label, value, note }: { label: string; value: React.ReactNode; note?: string }) {
-  return (
-    <div className="border-t-2 border-maroon bg-panel px-2.5 py-2">
-      <div className="text-xs font-semibold text-muted">{label}</div>
-      <div className="font-display text-2xl font-extrabold leading-tight tabular-nums">{value}</div>
-      {note && <div className="text-xs leading-snug text-muted">{note}</div>}
-    </div>
-  );
-}
-
 const cell = "whitespace-nowrap px-3 py-1.5 text-right tabular-nums";
 const first = "whitespace-nowrap px-3 py-1.5 text-left font-bold";
 
@@ -28,10 +18,47 @@ interface TableProps {
   rows: { key: string; strong?: boolean; cells: React.ReactNode[] }[];
   /** On phones, give each value a full line. For long values such as names. */
   stacked?: boolean;
+  /** Short rows that stay a table at every width. Keep phone tables to a few columns. */
+  dense?: boolean;
 }
 
 /** A table on wide screens. On phones each row becomes a small card, so nothing scrolls sideways. */
-export function Table({ head, rows, stacked }: TableProps) {
+export function Table({ head, rows, stacked, dense }: TableProps) {
+  if (dense) {
+    const tight = "whitespace-nowrap px-2 py-1 tabular-nums sm:px-3";
+    return (
+      <div className="card overflow-x-auto">
+        <table className="w-full text-xs sm:text-sm">
+          <thead className="text-xs">
+            <tr className="bg-maroon">
+              {head.map((label, index) => (
+                <th key={label} scope="col" className={`${tight} font-semibold ${index ? "text-right" : "sticky left-0 bg-maroon text-left"}`}>
+                  {label}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-line">
+            {rows.map((row) => (
+              <tr key={row.key} className={row.strong ? "bg-wine font-bold text-champagne" : "odd:bg-panel even:bg-raised"}>
+                {row.cells.map((content, index) =>
+                  index ? (
+                    <td key={index} className={`${tight} text-right`}>
+                      {content}
+                    </td>
+                  ) : (
+                    <th key={index} scope="row" className={`${tight} sticky left-0 bg-inherit text-left font-bold`}>
+                      {content}
+                    </th>
+                  ),
+                )}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    );
+  }
   return (
     <>
       <ul className="card divide-y divide-line overflow-hidden sm:hidden">
@@ -96,4 +123,29 @@ export function Bar({ value, tone = "gold" }: { value: number; tone?: "gold" | "
 /** Position in a ranked list; the first three are gold. */
 export function Place({ value }: { value: number }) {
   return <span className={`w-6 shrink-0 text-center font-display text-base font-extrabold tabular-nums ${value <= 3 ? "text-gold" : "text-muted"}`}>{value}</span>;
+}
+
+/** Headline figures in one tight block. The explanation under each shows on wider screens. */
+export function Figures({ items, columns }: { items: { label: string; value: React.ReactNode; note?: string }[]; columns: string }) {
+  return (
+    <dl className={`grid gap-px overflow-hidden rounded-[6px] border border-line bg-line ${columns}`}>
+      {items.map((item) => (
+        <div key={item.label} className="bg-panel px-2 py-1.5" title={item.note}>
+          <dt className="truncate text-xs text-muted">{item.label}</dt>
+          <dd className="font-display text-lg font-extrabold leading-tight tabular-nums">{item.value}</dd>
+          {item.note && <dd className="hidden text-xs leading-tight text-muted sm:block">{item.note}</dd>}
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/** Detail that stays shut until asked for. */
+export function Fold({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <details className="card">
+      <summary className="cursor-pointer px-3 py-2 text-sm font-bold text-gold">{title}</summary>
+      <div className="space-y-3 border-t border-line p-2">{children}</div>
+    </details>
+  );
 }

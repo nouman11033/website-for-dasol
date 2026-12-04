@@ -9,7 +9,7 @@ import { control, filters, Segments } from "./Controls";
 import Expandable from "./Expandable";
 import { Facts, History, Scores, SideEvents } from "./GovernorDetail";
 import { useT } from "./Language";
-import { Stat, Table } from "./ui";
+import { Figures, Fold, Table } from "./ui";
 
 const ORDER = Object.keys(FLAGS) as FlagKey[];
 
@@ -93,20 +93,32 @@ export default function Defaulters({ season, seasons, nap }: { season: Season; s
         </select>
       </label>
 
-      <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
-        <Stat label={f_.flagged} value={flagged.length} note={f_.ofMembers(percent(flagged.length, members), members)} />
-        {ORDER.map((key) => (
-          <Stat key={key} label={t.flags[key].label} value={<span style={{ color: FLAGS[key].color }}>{count(flagged, key)}</span>} />
-        ))}
-      </div>
+      <Figures
+        columns="grid-cols-4"
+        items={[
+          { label: f_.flagged, value: flagged.length, note: f_.ofMembers(percent(flagged.length, members), members) },
+          ...ORDER.map((key) => ({ label: t.col[key], note: t.flags[key].label, value: <span style={{ color: FLAGS[key].color }}>{count(flagged, key)}</span> })),
+        ]}
+      />
 
       <Table
-        head={[t.col.alliance, t.col.spentSkipped, t.col.skipped, t.col.bronze, t.col.flagged, t.col.ofMembers, t.col.everySeason, t.col.powerOff]}
+        dense
+        head={[t.col.alliance, t.col.spent, t.col.skipped, t.col.bronze, t.col.flagged]}
         rows={[
           ...nap.map((a) => tableRow(a.tag, a.tag, flagged.filter((f) => f.g.tag === a.tag), a.members)),
           tableRow("nap", `NAP ${nap.length}`, flagged, members, true),
-        ]}
+        ].map((row) => ({ ...row, cells: row.cells.slice(0, 5) }))}
       />
+      <Fold title={t.ratings.fullTable}>
+        <Table
+          dense
+          head={[t.col.alliance, t.col.spentSkipped, t.col.skipped, t.col.bronze, t.col.flagged, t.col.ofMembers, t.col.everySeason, t.col.powerOff]}
+          rows={[
+            ...nap.map((a) => tableRow(a.tag, a.tag, flagged.filter((f) => f.g.tag === a.tag), a.members)),
+            tableRow("nap", `NAP ${nap.length}`, flagged, members, true),
+          ]}
+        />
+      </Fold>
 
       <Segments
         label={f_.flagLabel}

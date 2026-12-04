@@ -17,7 +17,7 @@ export const en = {
   offBoardButton: "Do you wanna know who didn’t save for KvK? Lemme show you the hoes",
 
   col: {
-    alliance: "Alliance", prepPoints: "Prep points", share: "Share of kingdom", onBoard: "On board", perListed: "Per listed",
+    spent: "Spent", alliance: "Alliance", prepPoints: "Prep points", share: "Share of kingdom", onBoard: "On board", perListed: "Per listed",
     showedUp: "Showed up", savings: "Savings", day: "Day", ourShare: "Our share", readAt: "Read at", first: "First",
     second: "Second", third: "Third", rating: "Rating", turnout: "Turnout", discipline: "Discipline", compliance: "Compliance",
     season: "Season", opponent: "Opponent", theirTotal: "Their total", margin: "Margin", groupPoints: "Group points",
@@ -60,6 +60,8 @@ export const en = {
   },
 
   ratings: {
+    more: "More numbers",
+    fullTable: "All columns",
     seasonLabel: "Season",
     season: (n: number) => `Season ${n}`,
     seasonShort: (n: number, complete: boolean) => `S${n}${complete ? "" : " (running)"}`,

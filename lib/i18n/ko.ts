@@ -17,7 +17,7 @@ export const ko: Dictionary = {
   offBoardButton: "KvK 때 누가 자원 안 아꼈는지 궁금해? 범인들 보여줄게",
 
   col: {
-    alliance: "연맹", prepPoints: "준비 점수", share: "왕국 내 비중", onBoard: "순위권", perListed: "순위권 1인당",
+    spent: "소비", alliance: "연맹", prepPoints: "준비 점수", share: "왕국 내 비중", onBoard: "순위권", perListed: "순위권 1인당",
     showedUp: "참여도", savings: "비축", day: "일차", ourShare: "우리 비중", readAt: "측정 시각", first: "1위",
     second: "2위", third: "3위", rating: "평점", turnout: "참여율", discipline: "규율", compliance: "준수율",
     season: "시즌", opponent: "상대", theirTotal: "상대 합계", margin: "격차", groupPoints: "그룹 점수",
@@ -58,6 +58,8 @@ export const ko: Dictionary = {
   },
 
   ratings: {
+    more: "숫자 더 보기",
+    fullTable: "전체 항목 보기",
     seasonLabel: "시즌",
     season: (n) => `시즌 ${n}`,
     seasonShort: (n, complete) => `S${n}${complete ? "" : " (진행 중)"}`,

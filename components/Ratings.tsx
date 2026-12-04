@@ -12,7 +12,7 @@ import { Badges, Days, Facts, History, Scores, SideEvents } from "./GovernorDeta
 import Guide from "./Guide";
 import { Gem } from "./icons";
 import { useT } from "./Language";
-import { Place, Stat, Table, Title } from "./ui";
+import { Figures, Fold, Place, Table, Title } from "./ui";
 
 type Nap = { tag: string; members: number }[];
 
@@ -148,27 +148,35 @@ export default function Ratings({
         {!season.captures.length && ` ${r.noDays}`}
       </p>
 
-      <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
-        <Stat label={r.groupRating(focus.label)} value={focus.rating ?? "–"} note={r.rated(rated.length)} />
-        <Stat label={t.col.prepPoints} value={short(focus.points)} note={season.ownTotal ? r.ofTotal(percent(focus.points, season.ownTotal)) : r.fromBoard} />
-        <Stat label={t.col.turnout} value={percent(focus.onBoard, focus.members)} note={r.turnoutNote(focus.onBoard, focus.members)} />
-        <Stat label={t.col.savings} value={focus.saved ?? "–"} note={r.savingsNote} />
-        <Stat label={t.col.discipline} value={focus.spenders ? percent(focus.spendersShowed, focus.spenders) : "–"} note={season.savingsKnown ? r.disciplineNote(focus.spendersShowed, focus.spenders) : r.noSideRecord} />
-        <Stat label={t.col.compliance} value={season.savingsKnown ? percent(focus.compliant, focus.active) : "–"} note={season.savingsKnown ? r.complianceNote(focus.compliant, focus.active) : r.noSideRecord} />
-        <Stat label={r.medianRating} value={medianRating === null ? "–" : medianRating.toFixed(1)} note={r.halfAbove} />
-        <Stat label={r.medianPoints} value={short(medianOf(listed.map((g) => g.points!)))} note={r.perGovernor} />
-        <Stat label={r.perPower} value={listedPower ? (poweredPoints / listedPower).toFixed(2) : "–"} note={r.listedGovernors} />
-        <Stat label={r.topTen} value={percent(topTen, focus.points)} note={r.topTenNote} />
-        <Stat label={r.powerOn} value={short(listedPower)} note={r.ofKnown(short(population.reduce((sum, g) => sum + g.power, 0)))} />
-        <Stat label={r.sideFinishes} value={season.savingsKnown ? sideRows : "–"} note={season.savingsKnown ? r.across(season.sideEvents) : r.notRecorded} />
-      </div>
+      <Figures
+        columns="grid-cols-3 sm:grid-cols-6"
+        items={[
+          { label: t.col.rating, value: focus.rating ?? "–", note: r.rated(rated.length) },
+          { label: t.col.prepPoints, value: short(focus.points), note: season.ownTotal ? r.ofTotal(percent(focus.points, season.ownTotal)) : r.fromBoard },
+          { label: t.col.turnout, value: percent(focus.onBoard, focus.members), note: r.turnoutNote(focus.onBoard, focus.members) },
+          { label: t.col.savings, value: focus.saved ?? "–", note: r.savingsNote },
+          { label: t.col.discipline, value: focus.spenders ? percent(focus.spendersShowed, focus.spenders) : "–", note: season.savingsKnown ? r.disciplineNote(focus.spendersShowed, focus.spenders) : r.noSideRecord },
+          { label: t.col.compliance, value: season.savingsKnown ? percent(focus.compliant, focus.active) : "–", note: season.savingsKnown ? r.complianceNote(focus.compliant, focus.active) : r.noSideRecord },
+        ]}
+      />
 
-      <Title as="h3">{r.bySeason(focus.label)}</Title>
-      <Table head={[t.col.season, t.col.opponent, t.col.kingdomTotal(kid), t.col.theirTotal, t.col.margin, t.col.groupPoints, t.col.onBoard, t.col.perListed, t.col.discipline]} rows={trend} />
-      <p className="text-xs text-muted">{r.seasonNote}</p>
+      <Table
+        dense
+        head={[t.col.alliance, t.col.rating, t.col.turnout, t.col.prepPoints, t.col.compliance]}
+        rows={[...alliances, napGroup, kingdomGroup].map((g) => ({
+          key: g.key,
+          strong: g.key === "nap" || g.key === "kingdom",
+          cells: [
+            g.label,
+            g.rating ?? "–",
+            percent(g.onBoard, g.members),
+            g.points ? short(g.points) : "0",
+            season.savingsKnown && g.active ? percent(g.compliant, g.active) : "–",
+          ],
+        }))}
+      />
 
       <div className="space-y-2">
-        <Title as="h3">{r.tiers}</Title>
         <div className="flex h-1.5 gap-0.5 overflow-hidden bg-ink/10">
           {TIERS.map((band) => {
             const count = rated.filter((g) => tierOf(g.rating!).name === band.name).length;
@@ -190,15 +198,32 @@ export default function Ratings({
         </div>
       </div>
 
-      <Title as="h3">{r.benchmarks(nap.length)}</Title>
-      <Table
-        head={[t.col.alliance, t.col.rating, t.col.turnout, t.col.prepPoints, t.col.perListed, t.col.savings, t.col.showedUp, t.col.discipline, t.col.compliance]}
-        rows={[
-          ...alliances.map((g) => groupRow(g, season.savingsKnown)),
-          groupRow(napGroup, season.savingsKnown, true),
-          groupRow(kingdomGroup, season.savingsKnown, true),
-        ]}
-      />
+      <Fold title={r.more}>
+        <Figures
+          columns="grid-cols-3 sm:grid-cols-6"
+          items={[
+            { label: r.medianRating, value: medianRating === null ? "–" : medianRating.toFixed(1), note: r.halfAbove },
+            { label: r.medianPoints, value: short(medianOf(listed.map((g) => g.points!))), note: r.perGovernor },
+            { label: r.perPower, value: listedPower ? (poweredPoints / listedPower).toFixed(2) : "–", note: r.listedGovernors },
+            { label: r.topTen, value: percent(topTen, focus.points), note: r.topTenNote },
+            { label: r.powerOn, value: short(listedPower), note: r.ofKnown(short(population.reduce((sum, g) => sum + g.power, 0))) },
+            { label: r.sideFinishes, value: season.savingsKnown ? sideRows : "–", note: season.savingsKnown ? r.across(season.sideEvents) : r.notRecorded },
+          ]}
+        />
+        <h4 className="text-sm font-bold">{r.benchmarks(nap.length)}</h4>
+        <Table
+          dense
+          head={[t.col.alliance, t.col.rating, t.col.turnout, t.col.prepPoints, t.col.perListed, t.col.savings, t.col.showedUp, t.col.discipline, t.col.compliance]}
+          rows={[
+            ...alliances.map((g) => groupRow(g, season.savingsKnown)),
+            groupRow(napGroup, season.savingsKnown, true),
+            groupRow(kingdomGroup, season.savingsKnown, true),
+          ]}
+        />
+        <h4 className="text-sm font-bold">{r.bySeason(focus.label)}</h4>
+        <Table dense head={[t.col.season, t.col.opponent, t.col.kingdomTotal(kid), t.col.theirTotal, t.col.margin, t.col.groupPoints, t.col.onBoard, t.col.perListed, t.col.discipline]} rows={trend} />
+        <p className="text-xs text-muted">{r.seasonNote}</p>
+      </Fold>
 
       <div ref={governorList} className="scroll-mt-2">
         <Title as="h3">{badge === "missed" ? r.governorsOff : r.governors}</Title>
