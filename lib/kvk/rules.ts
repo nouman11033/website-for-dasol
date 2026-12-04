@@ -6,8 +6,8 @@ export const HOME_KINGDOM = 2362;
 
 /** Agreed pacts as alliance IDs, so a rename or a ranking slip changes nothing. */
 export const PINNED_NAP: Record<number, number[]> = {
-  // DFC, TFU, HEA, MFS, VWK, Val, OOO
-  2362: [237100006, 237100083, 237100266, 237100097, 237100122, 237100015, 237100062],
+  // DFC, TFU, HEA, MFS, VWK, Val
+  2362: [237100006, 237100083, 237100266, 237100097, 237100122, 237100015],
 };
 export const NAP_SIZE = 7;
 
