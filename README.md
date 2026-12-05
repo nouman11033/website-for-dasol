@@ -1,12 +1,14 @@
 # KvK Prep Tracker
 
 How our kingdom and NAP do in KvK prep. Next.js on the
-[jeabslist](https://jeabslist.com) public API v1, Jeabs Plus plan.
+[jeabslist](https://jeabslist.com) public API v1. Race and Ratings work on Jeabs
+Plus; the Scout map needs Premium.
 
 | Page | Shows |
 | --- | --- |
 | `/kingdom/2362/race` | Exact prep totals, NAP benchmarks, day by day, personal points. Rows expand. |
 | `/kingdom/2362/ratings` | Ratings, savings, discipline, compliance, badges, season trend and a NAP Defaulters view (Bronze and below). Rows expand. |
+| `/kingdom/2362/scout` | Map and target list of this season's opponent: coordinates, power, Mystic Trial, Town Center and prep filters. Needs Jeabs Plus+ Premium. Shields are not in the API, so the shield filter uses marks set by the viewer, kept in their browser for 8 hours. |
 
 ## Run locally
 
@@ -43,6 +45,7 @@ cookie. Korean side-event names are our translations and may differ from the gam
 
 ## API budget
 
-Jeabs Plus allows 50 requests a minute and 1,000 a day, shared by all visitors.
-A cold Ratings page costs about 36 requests; finished seasons and events are then
-cached for a week. Anyone with the address can use the budget.
+Requests are shared by all visitors: 1,000 a day on Jeabs Plus, 8,000 on Premium.
+A cold Ratings page costs about 36 requests and a cold Scout page about 25; an open
+Scout page re-reads positions every five minutes. Fresh map scans are limited to 6
+an hour and 40 a day, and anyone with the address can press "Rescan this area".

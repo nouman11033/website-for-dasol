@@ -2,7 +2,7 @@ import "server-only";
 
 import { getAlliance, getCalendar, getEvent, getKingdom, getMatchups, type Result } from "../api";
 import type { Matchups } from "../types";
-import { NAP_SIZE, PINNED_NAP, PREP_EVENT_ID, SEASONS_SHOWN, SPEND_EVENT_IDS } from "./rules";
+import { ALLIANCES_LOADED, NAP_SIZE, PINNED_NAP, PREP_EVENT_ID, SEASONS_SHOWN, SPEND_EVENT_IDS } from "./rules";
 import { buildSeason, type SideRun } from "./score";
 import type { Member, Season, SeasonInfo } from "./types";
 
@@ -21,7 +21,7 @@ export type Loaded = { ok: true; seasons: Season[]; alliances: Alliances; proble
 async function loadAlliances(kid: number, problems: string[]): Promise<Alliances> {
   const kingdom = await getKingdom(kid);
   if (!kingdom.ok) problems.push(`Kingdom summary: ${kingdom.message}`);
-  const listed = (kingdom.ok ? (kingdom.data.alliances ?? []) : []).map((a) => a.id);
+  const listed = (kingdom.ok ? (kingdom.data.alliances ?? []) : []).slice(0, ALLIANCES_LOADED).map((a) => a.id);
   const napIds = PINNED_NAP[kid] ?? listed.slice(0, NAP_SIZE);
   const ids = [...new Set([...napIds, ...listed])];
   const results = await Promise.all(ids.map((id) => getAlliance(id, kid)));

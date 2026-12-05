@@ -1,12 +1,15 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useT } from "./Language";
 
 /** Floating shortcut: opens the Ratings governor list filtered to "Off the prep board". */
 export default function OffBoardButton({ kid }: { kid: number }) {
   const router = useRouter();
   const t = useT();
+  const pathname = usePathname();
+  // On the scouting page it would sit on top of the target buttons.
+  if (pathname.endsWith("/scout")) return null;
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex justify-end px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:px-4 sm:pb-4">
       <button

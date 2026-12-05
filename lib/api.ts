@@ -2,7 +2,7 @@ import "server-only";
 
 import { unstable_cache } from "next/cache";
 import { cache } from "react";
-import type { Alliance, Calendar, EventDetail, Kingdom, Matchups } from "./types";
+import type { Alliance, Calendar, EventDetail, Kingdom, KingdomEvents, Leaderboard, MapData, Matchups, Player } from "./types";
 
 export type Result<T> =
   | { ok: true; data: T }
@@ -123,3 +123,28 @@ export const getCalendar = cache((kid: number, from: number) =>
 export const getEvent = cache((kid: number, eventId: number, start: number, over: boolean) =>
   cachedGet<EventDetail>(`/kingdoms/${kid}/events/${eventId}?start=${start}`, over ? SETTLED : 30 * MINUTE),
 );
+
+export const getEvents = cache((kid: number) => cachedGet<KingdomEvents>(`/kingdoms/${kid}/events`, 30 * MINUTE));
+
+/** One request per governor, so only fetched when asked for. The game refreshes these six-hourly. */
+export const getPlayer = cache((id: string) => cachedGet<Player>(`/players/${id}`, 6 * HOUR));
+
+/* The routes below need Jeabs Plus+ Premium. */
+
+/** Stored positions for one alliance. Reading them never spends a map scan. */
+export const getAllianceMap = cache((kid: number, aid: number) =>
+  cachedGet<MapData>(`/kingdoms/${kid}/map?alliance_id=${aid}&limit=5000&cached=1`, 5 * MINUTE),
+);
+
+/** Mystic Trial top 100 in one request (board 20). */
+export const getMysticBoard = cache((kid: number) => cachedGet<Leaderboard>(`/kingdoms/${kid}/leaderboards/20`, HOUR));
+
+/** A fresh scan of the square around a tile. Counts against 6 an hour and 40 a day, so it is never automatic. */
+export async function scanSquare(kid: number, x: number, y: number): Promise<Result<MapData>> {
+  try {
+    return (await request(`/kingdoms/${kid}/map?x=${x}&y=${y}&r=30&refresh=1&limit=2000`)) as Result<MapData>;
+  } catch (error) {
+    if (error instanceof ApiError) return { ok: false, status: error.status, message: error.message };
+    throw error;
+  }
+}

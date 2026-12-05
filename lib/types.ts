@@ -95,3 +95,42 @@ export interface Calendar {
   history_from?: number;
   activities?: { id: number; name?: string; begin_ts: number; end_ts: number; board?: boolean }[];
 }
+
+export interface Player {
+  id: string;
+  kills: number;
+  vip: number;
+  mystic_trial_score: number;
+  updated_at: string;
+}
+
+export interface KingdomEvents {
+  kid: number;
+  events?: {
+    id: number;
+    name?: string;
+    start_ts: number;
+    status: string;
+    board?: { entries?: BoardEntry[] } | null;
+  }[];
+}
+
+export interface MapEntity {
+  type: string;
+  x: number;
+  y: number;
+  seen_at: string;
+  player_id?: string;
+  alliance_id?: number;
+}
+
+export interface MapData {
+  observed_at: string | null;
+  refresh?: string;
+  scan_quota?: { limit_day: number; remaining_day: number; limit_hour: number; remaining_hour: number };
+  entities?: MapEntity[];
+}
+
+export interface Leaderboard {
+  entries?: { player_id?: string; score: number }[];
+}

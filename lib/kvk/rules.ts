@@ -10,6 +10,8 @@ export const PINNED_NAP: Record<number, number[]> = {
   2362: [237100006, 237100083, 237100266, 237100097, 237100122, 237100015],
 };
 export const NAP_SIZE = 7;
+/** Rosters loaded per kingdom. Premium lists up to 100 alliances, and each roster is a request. */
+export const ALLIANCES_LOADED = 10;
 
 /** Native combined KvK prep leaderboard (top 200 across both kingdoms). */
 export const PREP_EVENT_ID = 2305001;

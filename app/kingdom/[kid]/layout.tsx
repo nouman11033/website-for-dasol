@@ -11,12 +11,13 @@ export default async function KingdomLayout({ children, params }: { children: Re
 
   return (
     <>
-      <div className="flex items-end justify-between gap-3 border-b border-line">
+      <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-2 border-b border-line">
         <h1 className="pb-1.5 font-display text-2xl font-black leading-none sm:text-3xl">{t.kingdom(kid)}</h1>
         <Tabs
           tabs={[
             { href: `/kingdom/${kid}/race`, label: t.tabRace },
             { href: `/kingdom/${kid}/ratings`, label: t.tabRatings },
+            { href: `/kingdom/${kid}/scout`, label: t.tabScout },
           ]}
         />
       </div>
